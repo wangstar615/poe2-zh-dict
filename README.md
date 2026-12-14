@@ -2,7 +2,7 @@
 
 面向《流放之路 2》（Path of Exile 2，国服《流放之路：降临》）玩家的纯前端离线宝石速查工具，解决国际服繁体中文、国服简体中文与英文原名之间的译名及机制标签差异问题。
 
-在线访问（开启 GitHub Pages 后）：`https://wangstar615.github.io/poe2-zh-dict/`
+在线访问（开启 GitHub Pages 后）：[https://wangstar615.github.io/poe2-zh-dict/](https://wangstar615.github.io/poe2-zh-dict/)
 
 ## 核心特性
 
@@ -43,4 +43,4 @@ npm run sync
 
 1. 进入 GitHub 仓库页面 **`Settings`** → **`Pages`**；
 2. 在 **Build and deployment → Source** 下拉选择 **`GitHub Actions`**；
-3. 推送到 `main` 分支后，等待约 1 分钟即可通过 `https://wangstar615.github.io/poe2-zh-dict/` 访问。
+3. 推送到 `main` 分支后，等待约 1 分钟即可通过 [https://wangstar615.github.io/poe2-zh-dict/](https://wangstar615.github.io/poe2-zh-dict/) 访问。
