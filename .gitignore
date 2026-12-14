@@ -1,0 +1,9 @@
+node_modules/
+dist/
+scripts/.cache/
+public/data/dictionary.json
+public/data/meta.json
+.DS_Store
+*.log
+.env
+.env.local

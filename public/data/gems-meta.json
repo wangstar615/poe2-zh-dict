@@ -1,0 +1,121 @@
+{
+  "updatedAt": "2026-12-14T06:40:59.108Z",
+  "total": 1691,
+  "categories": {
+    "skill": 224,
+    "spirit": 101,
+    "support": 747,
+    "lineage": 108,
+    "inherent": 511
+  },
+  "subCategories": {
+    "秘术": 66,
+    "弓": 125,
+    "战矛": 62,
+    "节杖": 36,
+    "剑": 59,
+    "匕首与陷阱": 48,
+    "锤": 160,
+    "原始": 59,
+    "元素": 138,
+    "战弩": 58,
+    "基础近战": 15,
+    "武器基底技能": 35,
+    "非凡触发": 33,
+    "卡古兰技能": 22,
+    "升华天赋技能": 276,
+    "传奇装备技能": 90,
+    "全域血脉": 60,
+    "其他衍生技能": 73,
+    "斧与链锤": 9,
+    "通用辅助": 261,
+    "首领专属血脉": 48,
+    "通用精魂": 1
+  },
+  "colors": {
+    "red": 323,
+    "green": 302,
+    "blue": 371,
+    "none": 695
+  },
+  "weapons": [
+    {
+      "key": "秘术",
+      "cn": "秘术",
+      "tw": "秘巫",
+      "label": "秘术/秘巫",
+      "icon": "icons/gemcuttingiconoccult-b35094f4.webp"
+    },
+    {
+      "key": "弓",
+      "cn": "弓",
+      "tw": "弓",
+      "label": "弓",
+      "icon": "icons/gemcuttingiconbow-dd970f7c.webp"
+    },
+    {
+      "key": "剑",
+      "cn": "剑",
+      "tw": "劍",
+      "label": "剑/劍",
+      "icon": "icons/gemcuttingiconsword-83c0b459.webp"
+    },
+    {
+      "key": "匕首与陷阱",
+      "cn": "匕首与陷阱",
+      "tw": "匕首及陷阱",
+      "label": "匕首与陷阱/匕首及陷阱",
+      "icon": "icons/gemcuttingicondagger-3601ecc6.webp"
+    },
+    {
+      "key": "锤",
+      "cn": "锤",
+      "tw": "錘",
+      "label": "锤/錘",
+      "icon": "icons/gemcuttingiconmace-9792eb25.webp"
+    },
+    {
+      "key": "元素",
+      "cn": "元素",
+      "tw": "元素",
+      "label": "元素",
+      "icon": "icons/gemcuttingiconelemental-cd2b4f6c.webp"
+    },
+    {
+      "key": "战矛",
+      "cn": "战矛",
+      "tw": "長矛",
+      "label": "战矛/長矛",
+      "icon": "icons/gemcuttingiconspear-4fcbbf60.webp"
+    },
+    {
+      "key": "战弩",
+      "cn": "战弩",
+      "tw": "十字弓",
+      "label": "战弩/十字弓",
+      "icon": "icons/gemcuttingiconcrossbow-9c245d13.webp"
+    },
+    {
+      "key": "节杖",
+      "cn": "节杖",
+      "tw": "細杖",
+      "label": "节杖/細杖",
+      "icon": "icons/gemcuttingiconquartersta-076eae9b.webp"
+    },
+    {
+      "key": "原始",
+      "cn": "原始",
+      "tw": "原始",
+      "label": "原始",
+      "icon": "icons/gemcuttingiconprimal-c69bb210.webp"
+    }
+  ],
+  "icons": {
+    "total": 1747,
+    "valid": 1747,
+    "downloaded": 0,
+    "cachedHit": 1747,
+    "failed": 0
+  },
+  "durationSec": 1.6
+}
