@@ -38,6 +38,11 @@ defineProps({
       <polygon points="12 2 16 12 12 22 8 12" class="text-[#e5a95c]" />
       <polygon points="2 12 12 8 22 12 12 16" class="text-[#e5a95c]" />
     </template>
+    <!-- 通货：六边形宝珠 -->
+    <template v-else-if="category === 'currency'">
+      <polygon points="12 2 20 7 20 17 12 22 4 17 4 7" class="text-[#d4a056]" />
+      <circle cx="12" cy="12" r="2.5" class="text-[#d4a056]" />
+    </template>
     <!-- 自带技能：闪电磁核 -->
     <template v-else>
       <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" class="text-[#f87171]" />

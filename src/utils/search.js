@@ -3,12 +3,13 @@ import * as OpenCC from 'opencc-js';
 const twToCn = OpenCC.Converter({ from: 'tw', to: 'cn' });
 
 export const CATEGORY_META = [
-  { key: 'all', label: '全部宝石', colorClass: 'bg-[#252832] text-[#e6e8ed]' },
+  { key: 'all', label: '全部', colorClass: 'bg-[#252832] text-[#e6e8ed]' },
   { key: 'skill', label: '技能宝石', colorClass: 'bg-[#1c2b3a] text-[#60a5fa]' },
   { key: 'spirit', label: '精神宝石', colorClass: 'bg-[#262038] text-[#a78bfa]' },
   { key: 'support', label: '辅助宝石', colorClass: 'bg-[#1b2e26] text-[#4ade80]' },
   { key: 'lineage', label: '血脉辅助', colorClass: 'bg-[#2f2318] text-[#e5a95c]' },
-  { key: 'inherent', label: '自带技能', colorClass: 'bg-[#311c20] text-[#f87171]' }
+  { key: 'inherent', label: '自带技能', colorClass: 'bg-[#311c20] text-[#f87171]' },
+  { key: 'currency', label: '通货', colorClass: 'bg-[#2c2519] text-[#d4a056]' }
 ];
 
 export const COLOR_META = [
@@ -18,7 +19,19 @@ export const COLOR_META = [
   { key: 'blue', label: '蓝', dotClass: 'bg-[#3b82f6]' }
 ];
 
+export const CURRENCY_SUB_LABELS = new Map([
+  ['可堆叠通货', '可堆叠通货/可堆疊通貨'],
+  ['增幅器', '增幅器/增幅'],
+  ['预兆', '预兆/預兆'],
+  ['孕育石', '孕育石/培育器'],
+  ['液化情感', '液化情感/液態情感'],
+  ['精华', '精华/精髓'],
+  ['裂片', '裂片'],
+  ['催化剂', '催化剂/催化劑']
+]);
+
 export const SUBCATEGORY_ORDER = [
+  // 宝石流派与来源子类
   '秘术',
   '弓',
   '剑',
@@ -40,7 +53,16 @@ export const SUBCATEGORY_ORDER = [
   '升华天赋技能',
   '卡古兰技能',
   '基础近战',
-  '其他衍生技能'
+  '其他衍生技能',
+  // 通货 8 大子类
+  '可堆叠通货',
+  '增幅器',
+  '预兆',
+  '孕育石',
+  '液化情感',
+  '精华',
+  '裂片',
+  '催化剂'
 ];
 
 const SUB_ORDER_MAP = new Map(SUBCATEGORY_ORDER.map((name, idx) => [name, idx]));
@@ -51,7 +73,8 @@ export function getCategoryMeta(cat) {
 }
 
 const CATEGORY_PRIORITY = {
-  skill: 6,
+  skill: 7,
+  currency: 6,
   spirit: 5,
   support: 4,
   lineage: 3,
@@ -59,9 +82,9 @@ const CATEGORY_PRIORITY = {
 };
 
 /**
- * 宝石四维检索：一级类型 + 二级流派/来源子类(多归属) + 等阶(Tier) + 红绿蓝属性色 + 关键词
+ * 多维检索：一级分类 + 二级子类 + 等阶(Tier) + 宝石属性色 + 关键词/说明检索
  */
-export function searchGems(
+export function searchItems(
   items,
   rawQuery,
   activeCat = 'all',
@@ -75,7 +98,8 @@ export function searchGems(
     spirit: 0,
     support: 0,
     lineage: 0,
-    inherent: 0
+    inherent: 0,
+    currency: 0
   };
   const subCountMap = new Map();
   const tierCountMap = new Map();
@@ -86,18 +110,14 @@ export function searchGems(
   const lowerRaw = trimmed.toLowerCase();
   const normalizedCn = twToCn(lowerRaw);
   const tokens = trimmed ? normalizedCn.split(/\s+/).filter(Boolean) : [];
+  const effectiveColor = activeCat === 'currency' ? 'all' : activeColor;
 
   const matchedForTier = [];
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
 
-    // 1. 颜色筛选
-    if (activeColor !== 'all' && item.color !== activeColor) {
-      continue;
-    }
-
-    // 2. 关键词匹配与相关性打分
+    // 1. 关键词匹配与相关性打分
     let score = 10;
     if (tokens.length > 0) {
       let allMatched = true;
@@ -140,7 +160,11 @@ export function searchGems(
       }
     }
 
-    // 统计一级大类计数
+    // 2. 属性色筛选（通货 tab 不受红绿蓝过滤影响；全部 tab 下若选了颜色则只筛对应颜色宝石）
+    if (effectiveColor !== 'all' && item.color !== effectiveColor) {
+      continue;
+    }
+
     catCounts.all++;
     catCounts[item.cat] = (catCounts[item.cat] || 0) + 1;
 
@@ -154,7 +178,6 @@ export function searchGems(
 
       if (activeSub === 'all' || itemSubs.includes(activeSub)) {
         tierTotal++;
-        // 若当前选中了具体子类且该宝石有 placements，优先统计该子类下的精确等阶
         let itemTier = item.tier || 0;
         if (activeSub !== 'all' && Array.isArray(item.placements)) {
           const hit = item.placements.find((p) => p[0] === activeSub);
@@ -213,3 +236,5 @@ export function searchGems(
     availableTiers
   };
 }
+
+export const searchGems = searchItems;

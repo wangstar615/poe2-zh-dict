@@ -1,0 +1,88 @@
+{
+  "updatedAt": "2026-12-15T00:49:30.368Z",
+  "total": 645,
+  "subCategories": {
+    "增幅器": 318,
+    "预兆": 50,
+    "孕育石": 1,
+    "液化情感": 27,
+    "精华": 95,
+    "裂片": 4,
+    "催化剂": 26,
+    "可堆叠通货": 124
+  },
+  "currencySubs": [
+    {
+      "key": "可堆叠通货",
+      "cn": "可堆叠通货",
+      "tw": "可堆疊通貨",
+      "label": "可堆叠通货/可堆疊通貨",
+      "slug": "Stackable_Currency",
+      "count": 124
+    },
+    {
+      "key": "增幅器",
+      "cn": "增幅器",
+      "tw": "增幅",
+      "label": "增幅器/增幅",
+      "slug": "Augment",
+      "count": 318
+    },
+    {
+      "key": "预兆",
+      "cn": "预兆",
+      "tw": "預兆",
+      "label": "预兆/預兆",
+      "slug": "Omen",
+      "count": 50
+    },
+    {
+      "key": "孕育石",
+      "cn": "孕育石",
+      "tw": "培育器",
+      "label": "孕育石/培育器",
+      "slug": "Incubators",
+      "count": 1
+    },
+    {
+      "key": "液化情感",
+      "cn": "液化情感",
+      "tw": "液態情感",
+      "label": "液化情感/液態情感",
+      "slug": "Liquid_Emotions",
+      "count": 27
+    },
+    {
+      "key": "精华",
+      "cn": "精华",
+      "tw": "精髓",
+      "label": "精华/精髓",
+      "slug": "Essence",
+      "count": 95
+    },
+    {
+      "key": "裂片",
+      "cn": "裂片",
+      "tw": "裂片",
+      "label": "裂片",
+      "slug": "Splinter",
+      "count": 4
+    },
+    {
+      "key": "催化剂",
+      "cn": "催化剂",
+      "tw": "催化劑",
+      "label": "催化剂/催化劑",
+      "slug": "Catalysts",
+      "count": 26
+    }
+  ],
+  "icons": {
+    "total": 544,
+    "valid": 544,
+    "downloaded": 0,
+    "cachedHit": 544,
+    "failed": 0
+  },
+  "durationSec": 0.6
+}

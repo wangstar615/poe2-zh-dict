@@ -18,7 +18,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['copy', 'selectTag']);
+const emit = defineEmits(['copy', 'selectTag', 'inspect']);
 
 const imgState = ref('primary');
 
@@ -53,6 +53,7 @@ function handleImgError() {
 }
 
 const catMeta = computed(() => getCategoryMeta(props.item.cat));
+const isCurrency = computed(() => props.item.cat === 'currency');
 
 const colorBarClass = computed(() => {
   if (props.item.color === 'red') return 'border-l-2 border-l-[#ef4444]';
@@ -68,6 +69,13 @@ const subAndTierLabel = computed(() => {
   return parts.join(' · ');
 });
 
+const hasDetails = computed(
+  () =>
+    (Array.isArray(props.item.effectsCn) && props.item.effectsCn.length > 0) ||
+    Boolean(props.item.descCn) ||
+    Boolean(props.item.descTw)
+);
+
 const poe2dbTwUrl = computed(() => `https://poe2db.tw/tw/${encodeURIComponent(props.item.id)}`);
 const poe2dbCnUrl = computed(() => `https://poe2db.tw/cn/${encodeURIComponent(props.item.id)}`);
 const caimoguUrl = computed(() =>
@@ -77,7 +85,7 @@ const caimoguUrl = computed(() =>
 
 <template>
   <div
-    class="group flex h-[84px] items-center gap-3 border-b border-[#252832] px-4 transition-colors"
+    class="group flex h-[92px] items-center gap-3 border-b border-[#252832] px-4 transition-colors"
     :class="[selected ? 'bg-[#1f232d]' : 'bg-[#0d0e11] hover:bg-[#14161b]', colorBarClass]"
   >
     <!-- 图标 + 大类/子类/等阶 -->
@@ -115,7 +123,7 @@ const caimoguUrl = computed(() =>
 
     <!-- 三语并排对照区 -->
     <div class="grid min-w-0 flex-1 grid-cols-3 gap-3">
-      <!-- 国服简体 + 简体标签 -->
+      <!-- 国服简体 + 标签/作用说明 -->
       <div class="min-w-0">
         <div class="flex min-w-0 items-center gap-1.5">
           <button
@@ -134,7 +142,8 @@ const caimoguUrl = computed(() =>
             又译: {{ item.alias[0] }}
           </span>
         </div>
-        <div v-if="item.tagsCn && item.tagsCn.length" class="mt-1 flex items-center gap-1 overflow-hidden">
+
+        <div v-if="item.tagsCn && item.tagsCn.length" class="mt-1.5 flex items-center gap-1 overflow-hidden">
           <button
             v-for="tag in item.tagsCn.slice(0, 4)"
             :key="tag"
@@ -146,12 +155,19 @@ const caimoguUrl = computed(() =>
             {{ tag }}
           </button>
         </div>
-        <div v-else-if="item.descCn" class="mt-1 truncate text-[11px] text-[#6d7485]" :title="item.descCn">
+        <button
+          v-else-if="item.descCn"
+          type="button"
+          class="mt-1 line-clamp-2 text-left text-[11px] leading-snug hover:text-[#e6e8ed]"
+          :class="isCurrency ? 'text-[#a8b0c2]' : 'text-[#6d7485]'"
+          :title="`${item.descCn}\n（点击查看双语完整说明）`"
+          @click="emit('inspect', item)"
+        >
           {{ item.descCn }}
-        </div>
+        </button>
       </div>
 
-      <!-- 国际服繁体 + 繁体标签 -->
+      <!-- 国际服繁体 + 繁体标签/作用说明 -->
       <div class="min-w-0">
         <button
           type="button"
@@ -161,7 +177,8 @@ const caimoguUrl = computed(() =>
         >
           {{ item.tw || '—' }}
         </button>
-        <div v-if="item.tagsTw && item.tagsTw.length" class="mt-1 flex items-center gap-1 overflow-hidden">
+
+        <div v-if="item.tagsTw && item.tagsTw.length" class="mt-1.5 flex items-center gap-1 overflow-hidden">
           <button
             v-for="tag in item.tagsTw.slice(0, 4)"
             :key="tag"
@@ -173,12 +190,19 @@ const caimoguUrl = computed(() =>
             {{ tag }}
           </button>
         </div>
-        <div v-else-if="item.descTw" class="mt-1 truncate text-[11px] text-[#6d7485]" :title="item.descTw">
+        <button
+          v-else-if="item.descTw"
+          type="button"
+          class="mt-1 line-clamp-2 text-left text-[11px] leading-snug hover:text-[#d4a056]"
+          :class="isCurrency ? 'text-[#b5a07a]' : 'text-[#6d7485]'"
+          :title="`${item.descTw}\n（點擊查看雙語完整說明）`"
+          @click="emit('inspect', item)"
+        >
           {{ item.descTw }}
-        </div>
+        </button>
       </div>
 
-      <!-- 英文原名 + 简短说明 -->
+      <!-- 英文原名 + 堆叠/需求属性或说明 -->
       <div class="min-w-0">
         <button
           type="button"
@@ -189,8 +213,15 @@ const caimoguUrl = computed(() =>
           {{ item.en || '—' }}
         </button>
         <div
-          v-if="item.descCn || item.droppedBy"
-          class="mt-1 truncate text-[11px] text-[#6d7485]"
+          v-if="isCurrency && item.propsCn && item.propsCn.length"
+          class="mt-1.5 truncate text-[11px] text-[#7c8396]"
+          :title="item.propsCn.join(' · ')"
+        >
+          {{ item.propsCn.join(' · ') }}
+        </div>
+        <div
+          v-else-if="!isCurrency && (item.descCn || item.droppedBy)"
+          class="mt-1.5 truncate text-[11px] text-[#6d7485]"
           :title="[item.descCn, item.descTw, item.droppedBy ? `掉落: ${item.droppedBy}` : ''].filter(Boolean).join('\n')"
         >
           {{ item.droppedBy ? `掉落: ${item.droppedBy}` : item.descCn }}
@@ -198,8 +229,17 @@ const caimoguUrl = computed(() =>
       </div>
     </div>
 
-    <!-- 外链操作区 -->
-    <div class="flex w-[144px] shrink-0 items-center justify-end gap-1.5 text-[11px]">
+    <!-- 外链与说明操作区 -->
+    <div class="flex w-[184px] shrink-0 items-center justify-end gap-1.5 text-[11px]">
+      <button
+        v-if="hasDetails"
+        type="button"
+        class="rounded border border-[#2d3240] bg-[#1a1d24] px-2 py-1 text-[#d4a056] hover:border-[#d4a056] hover:bg-[#2c2519]"
+        title="查看完整简繁双语作用说明"
+        @click="emit('inspect', item)"
+      >
+        说明
+      </button>
       <a
         :href="poe2dbTwUrl"
         target="_blank"

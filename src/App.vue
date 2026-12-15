@@ -3,10 +3,12 @@ import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vu
 import SearchHeader from './components/SearchHeader.vue';
 import VirtualDictList from './components/VirtualDictList.vue';
 import GemcuttingBoard from './components/GemcuttingBoard.vue';
-import { searchGems } from './utils/search.js';
+import DetailModal from './components/DetailModal.vue';
+import { searchItems } from './utils/search.js';
 
-const gems = shallowRef([]);
+const allItems = shallowRef([]);
 const meta = ref(null);
+const currencyMeta = ref(null);
 const loading = ref(true);
 const loadError = ref('');
 
@@ -19,14 +21,24 @@ const viewMode = ref('list');
 const copyPref = ref('tw');
 const gemIconMode = ref('skill');
 const selectedIndex = ref(-1);
+const inspectingItem = ref(null);
 
 const toastText = ref('');
 let toastTimer = null;
 const headerRef = ref(null);
 
 const searchOutput = computed(() =>
-  searchGems(gems.value, query.value, activeCat.value, activeSub.value, activeColor.value, activeTier.value)
+  searchItems(allItems.value, query.value, activeCat.value, activeSub.value, activeColor.value, activeTier.value)
 );
+
+const totalCount = computed(() => allItems.value.length);
+const iconCount = computed(() => (meta.value?.icons?.valid || 0) + (currencyMeta.value?.icons?.valid || 0));
+
+watch(activeCat, (cat) => {
+  if (cat === 'currency' && activeColor.value !== 'all') {
+    activeColor.value = 'all';
+  }
+});
 
 watch(
   () => searchOutput.value.subCategories,
@@ -73,6 +85,8 @@ function handleSelectTag(tag) {
 }
 
 function handleGlobalKeydown(e) {
+  if (inspectingItem.value) return;
+
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     headerRef.value?.focusInput();
@@ -108,19 +122,28 @@ function handleGlobalKeydown(e) {
 onMounted(async () => {
   window.addEventListener('keydown', handleGlobalKeydown);
   try {
-    const [gemsRes, metaRes] = await Promise.all([
+    const [gemsRes, curRes, gemsMetaRes, curMetaRes] = await Promise.all([
       fetch('./data/gems.json'),
-      fetch('./data/gems-meta.json').catch(() => null)
+      fetch('./data/currencies.json').catch(() => null),
+      fetch('./data/gems-meta.json').catch(() => null),
+      fetch('./data/currencies-meta.json').catch(() => null)
     ]);
+
     if (!gemsRes.ok) {
-      throw new Error(`宝石词典加载失败 (HTTP ${gemsRes.status})`);
+      throw new Error(`词典加载失败 (HTTP ${gemsRes.status})`);
     }
-    gems.value = await gemsRes.json();
-    if (metaRes && metaRes.ok) {
-      meta.value = await metaRes.json();
+    const gemsData = await gemsRes.json();
+    const curData = curRes && curRes.ok ? await curRes.json() : [];
+    allItems.value = [...gemsData, ...curData];
+
+    if (gemsMetaRes && gemsMetaRes.ok) {
+      meta.value = await gemsMetaRes.json();
+    }
+    if (curMetaRes && curMetaRes.ok) {
+      currencyMeta.value = await curMetaRes.json();
     }
   } catch (err) {
-    loadError.value = err.message || '宝石词典读取失败';
+    loadError.value = err.message || '词典读取失败';
   } finally {
     loading.value = false;
   }
@@ -149,6 +172,8 @@ onBeforeUnmount(() => {
       :sub-categories="searchOutput.subCategories"
       :tier-total="searchOutput.tierTotal"
       :available-tiers="searchOutput.availableTiers"
+      :total-count="totalCount"
+      :icon-count="iconCount"
       :meta="meta"
     />
 
@@ -157,16 +182,16 @@ onBeforeUnmount(() => {
       <div v-if="viewMode === 'list'" class="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-2">
         <div class="w-[168px] shrink-0">图标 / 类型 · 子类</div>
         <div class="grid min-w-0 flex-1 grid-cols-3 gap-3">
-          <div>国服简体 · 简体标签（点击复制 / 筛标签）</div>
-          <div>国际服繁体 · 繁体标签（点击复制 / 筛标签）</div>
-          <div>英文原名 · 机制说明（点击复制）</div>
+          <div>国服简体 · 简体标签/说明（点击复制）</div>
+          <div>国际服繁体 · 繁体标签/说明（点击复制）</div>
+          <div>英文原名 · 属性/机制（点击复制）</div>
         </div>
-        <div class="w-[144px] shrink-0 text-right">资料库直达</div>
+        <div class="w-[184px] shrink-0 text-right">说明 / 资料库</div>
       </div>
       <div v-else class="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-2">
-        <div class="w-[164px] shrink-0">武器 / 流派</div>
-        <div class="w-[70px] shrink-0">阶级</div>
-        <div class="min-w-0 flex-1">宝石（上行国服简体 · 中行国际服繁体 · 下行英文原名，点击即复制）</div>
+        <div class="w-[164px] shrink-0">子类 / 流派</div>
+        <div class="w-[70px] shrink-0">阶级 / 数量</div>
+        <div class="min-w-0 flex-1">条目（点击名称即复制；通货卡片直接展示作用说明并支持打开双语详情）</div>
       </div>
     </div>
 
@@ -174,7 +199,7 @@ onBeforeUnmount(() => {
     <main class="min-h-0 flex-1">
       <div class="mx-auto h-full max-w-[1440px] border-x border-[#252832]">
         <div v-if="loading" class="flex h-64 items-center justify-center text-sm text-[#7c8396]">
-          正在加载宝石专项词典...
+          正在加载宝石与通货离线词典...
         </div>
         <div v-else-if="loadError" class="flex h-64 items-center justify-center text-sm text-[#f87171]">
           {{ loadError }}
@@ -186,6 +211,7 @@ onBeforeUnmount(() => {
           :gem-icon-mode="gemIconMode"
           @copy="copyText"
           @select-tag="handleSelectTag"
+          @inspect="(item) => (inspectingItem = item)"
         />
         <GemcuttingBoard
           v-else
@@ -195,9 +221,18 @@ onBeforeUnmount(() => {
           :gem-icon-mode="gemIconMode"
           :meta="meta"
           @copy="copyText"
+          @inspect="(item) => (inspectingItem = item)"
         />
       </div>
     </main>
+
+    <!-- 双语完整说明弹窗 -->
+    <DetailModal
+      :item="inspectingItem"
+      :gem-icon-mode="gemIconMode"
+      @close="inspectingItem = null"
+      @copy="copyText"
+    />
 
     <!-- 纯色扁平 Toast 提示 -->
     <div

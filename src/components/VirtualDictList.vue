@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import DictRow from './DictRow.vue';
 
-const ROW_HEIGHT = 84;
+const ROW_HEIGHT = 92;
 const BUFFER_ROWS = 8;
 
 const props = defineProps({
@@ -20,7 +20,7 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['copy', 'selectTag']);
+const emit = defineEmits(['copy', 'selectTag', 'inspect']);
 
 const containerRef = ref(null);
 const scrollTop = ref(0);
@@ -97,8 +97,8 @@ const offsetY = computed(() => startIndex.value * ROW_HEIGHT);
 <template>
   <div ref="containerRef" class="h-full w-full overflow-y-auto bg-[#0d0e11]" @scroll.passive="onScroll">
     <div v-if="items.length === 0" class="flex h-64 flex-col items-center justify-center text-sm text-[#7c8396]">
-      <div>未找到匹配宝石</div>
-      <div class="mt-1 text-xs text-[#575d6e]">试试调整颜色/子类筛选，或输入宝石简体、繁体、英文、拼音缩写、机制标签</div>
+      <div>未找到匹配词条</div>
+      <div class="mt-1 text-xs text-[#575d6e]">试试调整分类筛选，或输入简体、繁体、英文、拼音缩写及效果说明关键词</div>
     </div>
 
     <div v-else class="relative w-full" :style="{ height: `${totalHeight}px` }">
@@ -111,6 +111,7 @@ const offsetY = computed(() => startIndex.value * ROW_HEIGHT);
           :gem-icon-mode="gemIconMode"
           @copy="(text, label) => emit('copy', text, label)"
           @select-tag="(tag) => emit('selectTag', tag)"
+          @inspect="(item) => emit('inspect', item)"
         />
       </div>
     </div>

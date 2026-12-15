@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { CATEGORY_META, COLOR_META } from '../utils/search.js';
+import { CATEGORY_META, COLOR_META, CURRENCY_SUB_LABELS } from '../utils/search.js';
 
 const props = defineProps({
   query: {
@@ -25,7 +25,7 @@ const props = defineProps({
   },
   viewMode: {
     type: String,
-    default: 'list' // 'list' | 'board'
+    default: 'list'
   },
   catCounts: {
     type: Object,
@@ -54,6 +54,14 @@ const props = defineProps({
   gemIconMode: {
     type: String,
     default: 'skill'
+  },
+  totalCount: {
+    type: Number,
+    default: 0
+  },
+  iconCount: {
+    type: Number,
+    default: 0
   },
   meta: {
     type: Object,
@@ -88,9 +96,14 @@ function getWeaponInfo(subName) {
 
 function getSubDisplayLabel(subName) {
   const w = weaponMap.value.get(subName);
-  if (!w) return subName;
-  if (w.key === '匕首与陷阱') return '匕首与陷阱';
-  return w.label;
+  if (w) {
+    if (w.key === '匕首与陷阱') return '匕首与陷阱';
+    return w.label;
+  }
+  if (CURRENCY_SUB_LABELS.has(subName)) {
+    return CURRENCY_SUB_LABELS.get(subName);
+  }
+  return subName;
 }
 
 function focusInput() {
@@ -111,15 +124,15 @@ defineExpose({ focusInput });
             P2
           </span>
           <h1 class="text-[15px] font-semibold tracking-tight text-[#e6e8ed]">
-            流放之路 2 宝石简繁英对照词典
+            流放之路 2 宝石与通货简繁英对照词典
           </h1>
-          <span v-if="meta" class="rounded border border-[#252832] bg-[#0d0e11] px-2 py-0.5 text-[11px] text-[#7c8396]">
-            {{ meta.total.toLocaleString() }} 颗宝石 · {{ meta.icons?.valid?.toLocaleString() || 0 }} 本地图标
+          <span v-if="totalCount" class="rounded border border-[#252832] bg-[#0d0e11] px-2 py-0.5 text-[11px] text-[#7c8396]">
+            {{ totalCount.toLocaleString() }} 词条（含宝石 + 通货）· {{ iconCount.toLocaleString() }} 本地图标
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <!-- 视图切换：列表对照 / 切石面板 -->
+          <!-- 视图切换：列表对照 / 面板视图 -->
           <div class="flex items-center rounded border border-[#252832] bg-[#0d0e11] p-0.5">
             <button
               type="button"
@@ -135,12 +148,15 @@ defineExpose({ focusInput });
               :class="viewMode === 'board' ? 'bg-[#d4a056] font-medium text-[#0d0e11]' : 'text-[#7c8396] hover:text-[#e6e8ed]'"
               @click="emit('update:viewMode', 'board')"
             >
-              切石面板
+              {{ activeCat === 'currency' ? '面板视图' : '切石面板' }}
             </button>
           </div>
 
-          <!-- 宝石图标模式切换 -->
-          <div class="flex items-center rounded border border-[#252832] bg-[#0d0e11] p-0.5">
+          <!-- 宝石图标模式切换（通货分类下隐藏） -->
+          <div
+            v-if="activeCat !== 'currency'"
+            class="flex items-center rounded border border-[#252832] bg-[#0d0e11] p-0.5"
+          >
             <button
               type="button"
               class="rounded px-2 py-1 text-[11px] transition-colors"
@@ -197,7 +213,7 @@ defineExpose({ focusInput });
           ref="inputRef"
           type="text"
           :value="query"
-          placeholder="搜索宝石简体 / 繁体 / 英文 / 拼音首字母 (如 mssss) / 机制标签 (如 投射物、持续时间)..."
+          placeholder="搜索宝石/通货简体、繁体、英文、拼音首字母 (如 mssss / sss) 或效果说明关键词 (如 品质、腐化)..."
           class="h-10 w-full rounded border border-[#252832] bg-[#0d0e11] pl-9 pr-20 text-sm text-[#e6e8ed] placeholder-[#5c6375] focus:border-[#d4a056] focus:outline-none"
           @input="emit('update:query', $event.target.value)"
         />
@@ -220,7 +236,7 @@ defineExpose({ focusInput });
         </div>
       </div>
 
-      <!-- 第一行：一级宝石大类 -->
+      <!-- 第一行：一级大类（宝石 5 类 + 通货） -->
       <div class="flex flex-wrap items-center gap-1.5">
         <button
           v-for="cat in CATEGORY_META"
@@ -244,27 +260,28 @@ defineExpose({ focusInput });
         </button>
       </div>
 
-      <!-- 第二行：属性色 + 带流派图标的二级子类胶囊 -->
+      <!-- 第二行：属性色（非通货分类显示） + 二级子类胶囊 -->
       <div class="flex flex-wrap items-center gap-1.5 border-t border-[#252832] pt-2">
-        <div class="flex items-center gap-1 rounded border border-[#252832] bg-[#0d0e11] p-0.5">
-          <button
-            v-for="clr in COLOR_META"
-            :key="clr.key"
-            type="button"
-            class="flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition-colors"
-            :class="
-              activeColor === clr.key
-                ? 'bg-[#252832] font-medium text-[#e6e8ed]'
-                : 'text-[#7c8396] hover:text-[#e6e8ed]'
-            "
-            @click="emit('update:activeColor', clr.key)"
-          >
-            <span v-if="clr.dotClass" class="inline-block h-2 w-2 rounded-full" :class="clr.dotClass" />
-            <span>{{ clr.label }}</span>
-          </button>
-        </div>
-
-        <span class="mx-1 h-4 w-px bg-[#252832]" />
+        <template v-if="activeCat !== 'currency'">
+          <div class="flex items-center gap-1 rounded border border-[#252832] bg-[#0d0e11] p-0.5">
+            <button
+              v-for="clr in COLOR_META"
+              :key="clr.key"
+              type="button"
+              class="flex items-center gap-1 rounded px-2 py-0.5 text-[11px] transition-colors"
+              :class="
+                activeColor === clr.key
+                  ? 'bg-[#252832] font-medium text-[#e6e8ed]'
+                  : 'text-[#7c8396] hover:text-[#e6e8ed]'
+              "
+              @click="emit('update:activeColor', clr.key)"
+            >
+              <span v-if="clr.dotClass" class="inline-block h-2 w-2 rounded-full" :class="clr.dotClass" />
+              <span>{{ clr.label }}</span>
+            </button>
+          </div>
+          <span class="mx-1 h-4 w-px bg-[#252832]" />
+        </template>
 
         <button
           type="button"
@@ -276,7 +293,7 @@ defineExpose({ focusInput });
           "
           @click="emit('update:activeSub', 'all')"
         >
-          <span>全部子类</span>
+          <span>{{ activeCat === 'currency' ? '全部通货' : '全部子类' }}</span>
           <span class="font-mono text-[10px] opacity-80">{{ subTotal }}</span>
         </button>
 
@@ -290,7 +307,7 @@ defineExpose({ focusInput });
               ? 'border-[#60a5fa] bg-[#1c2b3a] font-medium text-[#60a5fa]'
               : 'border-[#252832] bg-[#0d0e11] text-[#8d94a6] hover:border-[#3c4252] hover:text-[#e6e8ed]'
           "
-          :title="getWeaponInfo(sub.name) ? `国服：${getWeaponInfo(sub.name).cn} / 国际服：${getWeaponInfo(sub.name).tw}` : sub.name"
+          :title="getWeaponInfo(sub.name) ? `国服：${getWeaponInfo(sub.name).cn} / 国际服：${getWeaponInfo(sub.name).tw}` : getSubDisplayLabel(sub.name)"
           @click="emit('update:activeSub', sub.name)"
         >
           <img
